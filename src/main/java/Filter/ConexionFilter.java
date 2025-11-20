@@ -3,7 +3,6 @@ package Filter;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletResponse;
-import service.ServiceJdbcException;
 import util.Conexion;
 
 import java.io.IOException;
@@ -14,34 +13,29 @@ import java.sql.SQLException;
 public class ConexionFilter implements Filter {
 
     @Override
-    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain)
+            throws IOException, ServletException {
 
-        // Llamamos a la conexión
-        try (Connection connection = Conexion.getConnection()) {
+        try (Connection conn = Conexion.getConnection()) {
 
-            // Verificamos que la conexión no se realice automáticamente
-            if (connection.getAutoCommit()) {
-                // cambiamos a una conexión manual
-                connection.setAutoCommit(false);
+            if (conn.getAutoCommit()) {
+                conn.setAutoCommit(false);
             }
 
             try {
-                request.setAttribute("conn", connection);
-                chain.doFilter(request, response);
-                connection.commit(); // Confirmamos la transacción
+                request.setAttribute("conn", conn);
+                filterChain.doFilter(request, response);
+                conn.commit();
 
-            } catch (SQLException | ServiceJdbcException e) {
-
-                connection.rollback(); // Deshacemos la transacción en caso de error
-
-                ((HttpServletResponse)response).sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
-                e.printStackTrace();
-
+            } catch (SQLException e) {
+                conn.rollback();
+                ((HttpServletResponse) response)
+                        .sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, e.getMessage());
+                throw new ServletException(e);
             }
 
-        } catch (SQLException throwables) {
-            throwables.printStackTrace();
-            throw new RuntimeException(throwables);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 }

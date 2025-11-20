@@ -19,27 +19,21 @@ import service.ProductoServiceImplement;
 
 @WebServlet("/agregar-carro")
 public class AgregarCarroServlet extends HttpServlet {
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        // 1. Obtener el ID del producto
         Long id = Long.parseLong(req.getParameter("id"));
-
-        // 2. Traemos la conexión de la solicitud (inyectada por el ConexionFilter)
-        Connection conn = (Connection) req.getAttribute("conn");
-
-        // 3. Instanciamos el servicio con la conexión
-        ProductoService service = new ProductoServiceImplement(conn);
+        ProductoService service = new ProductoServiceImplement();
         Optional<Producto> producto = service.porId(id);
 
         if (producto.isPresent()) {
 
-            // 4. Creamos el ítem del carrito
             ItemCarro item = new ItemCarro(1, producto.get());
-            HttpSession session = req.getSession();
 
-            // 5. Obtenemos o creamos el carrito (DetalleCarro) en la sesión
+            HttpSession session = req.getSession();
             DetalleCarro detalleCarro;
+
             if (session.getAttribute("carro") == null) {
                 detalleCarro = new DetalleCarro();
                 session.setAttribute("carro", detalleCarro);
@@ -47,11 +41,9 @@ public class AgregarCarroServlet extends HttpServlet {
                 detalleCarro = (DetalleCarro) session.getAttribute("carro");
             }
 
-            // 6. Añadimos el ítem
             detalleCarro.addItemCarro(item);
         }
 
-        // 7. Redirigimos a la vista del carrito
         resp.sendRedirect(req.getContextPath() + "/ver-carro");
     }
 }

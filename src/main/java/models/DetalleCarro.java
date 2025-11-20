@@ -5,20 +5,20 @@ import java.util.List;
 import java.util.Optional;
 
 public class DetalleCarro {
+
     private List<ItemCarro> items;
 
-    public DetalleCarro() { this.items = new ArrayList<>(); }
+    public DetalleCarro() {
+        this.items = new ArrayList<>();
+    }
 
-    /*
-     * Implementamos un metodo para agregar un producto al carro
-     */
     public void addItemCarro(ItemCarro itemCarro) {
         if (items.contains(itemCarro)) {
-            Optional<ItemCarro> optionalItemCarro = items.stream()
+            Optional<ItemCarro> optional = items.stream()
                     .filter(i -> i.equals(itemCarro))
                     .findAny();
-            if (optionalItemCarro.isPresent()) {
-                ItemCarro i = optionalItemCarro.get();
+            if (optional.isPresent()) {
+                ItemCarro i = optional.get();
                 i.setCantidad(i.getCantidad() + 1);
             }
         } else {
@@ -26,7 +26,11 @@ public class DetalleCarro {
         }
     }
 
-    public List<ItemCarro> getItems() { return items; }
+    public List<ItemCarro> getItem() {
+        return items;
+    }
 
-    public double getTotal() { return items.stream().mapToDouble(ItemCarro::getSubtotal).sum(); }
+    public double getTotal() {
+        return items.stream().mapToDouble(ItemCarro::getSubtotal).sum();
+    }
 }
